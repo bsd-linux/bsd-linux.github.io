@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js")</script>
+<title>News · BSDLinux</title>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
+<nav>
+  <a class="brand" href="./">BSD<span>Linux</span></a>
+  <div class="tabs">
+    <a href="./">Home</a>
+    <a href="download.html">Download</a>
+    <a href="news.html" aria-current="page">News</a>
+  </div>
+</nav>
+<main>
+  <section class="news">
+    <p class="eyebrow">News</p>
+    <h1>Release <em>notes</em>.</h1>
+
+    <article class="card rel">
+      <header><span class="ver wip">0.3.0</span><h2>Static</h2><time>upcoming</time></header>
+      <ul>
+        <li>Everything the live system and installer run is statically linked: BusyBox, LibreSSL, e2fsprogs, util-linux, dosfstools.</li>
+        <li>Limine boots BIOS and UEFI alike. GRUB and syslinux are gone.</li>
+        <li>The kernel is built with Clang and LLD. The optional toolchain is Clang, LLD and bmake, with no GCC or binutils.</li>
+        <li>Optional tools are non-GNU: loksh, mg, uutils, bfs, ugrep, nawk and bsdtar.</li>
+        <li>LibreSSL from OpenBSD replaces OpenSSL for package signature checks.</li>
+      </ul>
+    </article>
+
+    <article class="card rel between">
+      <header><h3>Between 0.2.0 and 0.3.0</h3><time>Dec 16–17</time></header>
+      <ul>
+        <li><code>bsdinstall</code> writes one GPT layout for both firmwares: a FAT32 ESP at <code>/boot</code>, a 1 MiB BIOS boot partition and an ext4 root.</li>
+        <li>Reinstalling over an old disk now wipes stale filesystem signatures first.</li>
+        <li>The VESA framebuffer is enabled so the console shows up after Limine on BIOS.</li>
+        <li>Install tests cover BIOS and UEFI, fresh and reinstall, and compile C and C++ on the result.</li>
+      </ul>
+    </article>
+
+    <article class="card rel">
+      <header><span class="ver">0.2.0</span><h2>Offline</h2><time datetime="2026-12-16">Dec 16, 2026</time></header>
+      <ul>
+        <li>The ISO carries a signed offline repository: the core set, optional packages and the kernel as a package.</li>
+        <li>The boot menu defaults to copying the system to RAM, so the USB stick can be pulled.</li>
+        <li><code>bsdinstall</code> installs offline, lets you pick optional packages, and refuses to install onto the boot medium.</li>
+        <li>First release confirmed on real hardware.</li>
+      </ul>
+    </article>
+
+    <article class="card rel between">
+      <header><h3>Between 0.1.0 and 0.2.0</h3><time>Dec 15–16</time></header>
+      <ul>
+        <li><code>bsdinstall</code> learned UEFI installs.</li>
+        <li>CI boots every build in QEMU and runs a full install for BIOS and UEFI.</li>
+      </ul>
+    </article>
+
+    <article class="card rel">
+      <header><span class="ver">0.1.0</span><h2>First light</h2><time datetime="2026-12-15">Dec 15, 2026</time></header>
+      <ul>
+        <li>A 16 MB ISO: musl, a static BusyBox and a BSD-style <code>/etc/rc</code>.</li>
+        <li><code>pkg</code> installs from Alpine's repositories and checks index and package signatures.</li>
+        <li>Boots BIOS and UEFI. Hardened defaults and udev device groups.</li>
+        <li><code>build-disk.sh</code> builds a ready-to-boot disk image without root.</li>
+      </ul>
+    </article>
+  </section>
+</main>
+<footer>BSDLinux is BSD-2-Clause. The ISO ships GPL software; sources sit next to every release.</footer>
+<script src="assets/blobs.js"></script>
+<script src="assets/nav.js"></script>
+</body>
+</html>

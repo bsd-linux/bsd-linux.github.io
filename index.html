@@ -3,110 +3,46 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>BSDLinux</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="BSDLinux 0.3.0 Static: a Linux kernel with BSD manners. musl, static BusyBox, BSD rc, signed pkg, no GNU userland.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Instrument+Sans:wght@400;600&display=swap">
-<style>
-/* Layout: one narrow column on a red ground, like a printed spec sheet. Single theme by choice. */
-:root {
-  --red: #a3121a;       /* page ground */
-  --red-deep: #7c0b11;  /* panels, code */
-  --ink: #fff4ef;       /* text */
-  --dim: #f3c3bd;       /* secondary text */
-  --line: #d9545b;      /* rules */
-  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: dark;
-}
-html { background: var(--red); }
-body { background: var(--red); color: var(--ink); font: 1rem/1.6 var(--sans); margin: 0; }
-main { max-width: 44rem; margin: 0 auto; padding-block: 4rem 3rem;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 3rem; }
-a { color: var(--ink); text-underline-offset: 3px; }
-a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-h1, h2 { font-family: var(--mono); font-weight: 700; margin: 0; text-wrap: balance; }
-h1 { font-size: clamp(2.4rem, 8vw, 3.6rem); letter-spacing: -0.03em; line-height: 1; }
-h2 { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--dim);
-  border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin-bottom: 1rem; }
-p { margin: 0; max-width: 65ch; }
-header { display: grid; gap: 1rem; }
-.rel { font-family: var(--mono); font-size: 0.9rem; color: var(--dim); }
-.rel b { color: var(--ink); }
-.lead { font-size: 1.2rem; }
-.cta { display: flex; flex-wrap: wrap; gap: 0.75rem; }
-.btn { font-family: var(--mono); font-size: 0.9rem; padding: 0.6rem 1rem; border: 1px solid var(--ink); text-decoration: none; }
-.btn.primary { background: var(--ink); color: var(--red); font-weight: 700; }
-pre { background: var(--red-deep); font: 0.85rem/1.6 var(--mono); padding: 1rem; margin: 0; overflow-x: auto; }
-pre .c { color: var(--dim); }
-.tbl { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
-td, th { text-align: left; padding: 0.4rem 0.75rem 0.4rem 0; border-bottom: 1px solid var(--red-deep); vertical-align: top; }
-th { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--dim); font-weight: 400; }
-td:first-child { font-family: var(--mono); white-space: nowrap; }
-ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 0.35rem; }
-footer { font-family: var(--mono); font-size: 0.8rem; color: var(--dim); border-top: 1px solid var(--line); padding-top: 1rem; }
-</style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js")</script>
+<title>BSDLinux</title>
+<meta name="description" content="BSDLinux: a Linux kernel with BSD manners. musl, static BusyBox, BSD rc, signed pkg, no GNU userland.">
 </head>
 <body>
+<div class="blobs" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
+<nav>
+  <a class="brand" href="./">BSD<span>Linux</span></a>
+  <div class="tabs">
+    <a href="./" aria-current="page">Home</a>
+    <a href="download.html">Download</a>
+    <a href="news.html">News</a>
+  </div>
+</nav>
 <main>
-  <header>
-    <p class="rel">release <b>0.3.0</b> · codename <b>Static</b> · amd64</p>
-    <h1>BSDLinux</h1>
+  <section class="welcome">
+    <p class="eyebrow">release 0.3.0 · Static · amd64</p>
+    <h1>Welcome to <em>BSDLinux</em>.</h1>
     <p class="lead">A Linux kernel with BSD manners. musl, a static BusyBox, a BSD <code>/etc/rc</code>, a signed <code>pkg</code>, and no GNU userland.</p>
-    <div class="cta">
-      <a class="btn primary" href="https://github.com/bsd-linux/BSDLinux/releases/tag/v0.3.0">Download ISO</a>
-      <a class="btn" href="https://github.com/bsd-linux/BSDLinux">Source</a>
-    </div>
-  </header>
-
-  <section>
-    <h2>What 0.3.0 changes</h2>
-    <ul>
-      <li>Everything the live system and the installer run is statically linked. No shared libraries in the base.</li>
-      <li>Limine boots BIOS and UEFI alike, from CD, USB or disk. GRUB and syslinux are gone.</li>
-      <li>The kernel is built with Clang and LLD instead of GCC, and the optional toolchain is Clang, LLD and bmake: no GCC or binutils.</li>
-      <li>The optional tools are non-GNU too: loksh, mg, uutils, bfs, ugrep, nawk and bsdtar replace bash, nano, coreutils, findutils, grep, gawk and tar.</li>
-      <li>LibreSSL from OpenBSD replaces OpenSSL for package signature checks.</li>
-      <li><code>bsdinstall</code> writes one GPT layout for both firmwares: a FAT32 ESP mounted at <code>/boot</code>, a 1 MiB BIOS boot partition for Limine, and an ext4 root.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>The static base</h2>
-    <div class="tbl">
-      <table>
-        <thead><tr><th>Program</th><th>From</th><th>Used for</th></tr></thead>
-        <tbody>
-          <tr><td>busybox</td><td>BusyBox</td><td>shell, core utilities, init helpers, mdev</td></tr>
-          <tr><td>openssl</td><td>LibreSSL</td><td><code>pkg</code> signature and checksum checks</td></tr>
-          <tr><td>mkfs.ext4</td><td>e2fsprogs</td><td>root filesystem in <code>bsdinstall</code></td></tr>
-          <tr><td>mkfs.fat</td><td>dosfstools</td><td>EFI system partition</td></tr>
-          <tr><td>sfdisk, blkid</td><td>util-linux</td><td>partitioning, UUIDs for <code>fstab</code></td></tr>
-          <tr><td>limine</td><td>Limine</td><td>BIOS and UEFI boot loader</td></tr>
-        </tbody>
-      </table>
+    <div class="btns">
+      <a class="btn filled big" href="download.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg> Get BSDLinux</a>
+      <a class="btn tonal big" href="news.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM9 9h6m-6 4h6"/></svg> What's new</a>
+      <a class="btn outlined big" href="https://github.com/bsd-linux/BSDLinux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg> Source</a>
     </div>
   </section>
 
-  <section>
-    <h2>Install</h2>
-    <pre><span class="c"># write the ISO to a USB stick (it holds the whole package repo)</span>
-dd if=bsdlinux.iso of=/dev/sdX bs=4M conv=fsync
-
-<span class="c"># boot it, log in as root, then</span>
-bsdinstall
-pkg install loksh mg doas</pre>
+  <section class="glance">
+    <div class="card"><h3>Static base</h3><p>Everything the live system and installer run is statically linked, from BusyBox to LibreSSL.</p></div>
+    <div class="card"><h3>BSD manners</h3><p>One <code>/etc/rc</code>, an <code>rc.conf</code>, and <code>bsdinstall</code>. Configured like FreeBSD.</p></div>
+    <div class="card"><h3>Signed packages</h3><p><code>pkg</code> checks every index and package against the keys in <code>/etc/apk/keys</code>.</p></div>
+    <div class="card"><h3>Boots anywhere</h3><p>Limine boots BIOS and UEFI alike, from CD, USB or disk.</p></div>
   </section>
-
-  <section>
-    <h2>Lineage</h2>
-    <p>Binary like Arch, minimal like CRUX, configured like FreeBSD. Packages come from Alpine's signed repositories through <code>pkg</code>, which checks every index and package against the keys in <code>/etc/apk/keys</code>.</p>
-  </section>
-
-  <footer>BSDLinux is BSD-2-Clause. The ISO ships GPL software (Linux, BusyBox, e2fsprogs, util-linux, dosfstools); sources sit next to every release.</footer>
 </main>
+<footer>BSDLinux is BSD-2-Clause. The ISO ships GPL software; sources sit next to every release.</footer>
+<script src="assets/blobs.js"></script>
+<script src="assets/nav.js"></script>
 </body>
 </html>

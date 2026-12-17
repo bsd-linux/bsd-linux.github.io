@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js")</script>
+<title>Download · BSDLinux</title>
+</head>
+<body>
+<div class="blobs" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
+<nav>
+  <a class="brand" href="./">BSD<span>Linux</span></a>
+  <div class="tabs">
+    <a href="./">Home</a>
+    <a href="download.html" aria-current="page">Download</a>
+    <a href="news.html">News</a>
+  </div>
+</nav>
+<main>
+  <section class="dl">
+    <p class="eyebrow">Download</p>
+    <h1>Get <em>BSDLinux</em>.</h1>
+    <p class="lead">One ISO for BIOS and UEFI. It boots live, carries the whole package repo, and installs offline.</p>
+    <div class="btns">
+      <a class="btn filled big" id="dl" href="https://github.com/bsd-linux/BSDLinux/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg> Download ISO</a>
+      <a class="btn outlined big" id="src" href="https://github.com/bsd-linux/BSDLinux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg> Source</a>
+    </div>
+    <p class="meta" id="meta">&nbsp;</p>
+    <div class="card">
+      <pre><span class="c"># write it to a USB stick</span>
+dd if=bsdlinux.iso of=/dev/sdX bs=4M conv=fsync
+
+<span class="c"># boot it, log in as root, then</span>
+bsdinstall</pre>
+    </div>
+  </section>
+</main>
+<footer>BSDLinux is BSD-2-Clause. The ISO ships GPL software; sources sit next to every release.</footer>
+<div class="redirect" id="rd" role="dialog" aria-modal="true" aria-labelledby="rd-title" aria-live="polite">
+  <p class="eyebrow" id="rd-eye">Download</p>
+  <h1 id="rd-title"><span class="dots">Redirecting</span></h1>
+  <p class="lead" id="rd-msg">Finding the latest ISO on GitHub.</p>
+  <div class="btns" id="rd-btns" hidden>
+    <button class="btn tonal" id="rd-back" type="button">Back</button>
+    <a class="btn outlined" href="https://github.com/bsd-linux/BSDLinux/releases">Releases page</a>
+  </div>
+</div>
+<script src="assets/blobs.js"></script>
+<script src="assets/nav.js"></script>
+<script>
+(() => {
+  const repo = 'bsd-linux/BSDLinux';
+  const $ = (id) => document.getElementById(id);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  // Look the release up once, quietly, as the page loads.
+  const lookup = fetch(`https://api.github.com/repos/${repo}/releases/latest`,
+      { headers: { Accept: 'application/vnd.github+json' } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((rel) => {
+      const iso = rel && rel.assets.find((a) => a.name.endsWith('.iso'));
+      if (!iso) return null;
+      const sum = rel.assets.find((a) => a.name.endsWith('.sha256'));
+      const meta = $('meta');
+      meta.textContent = `${rel.name || rel.tag_name} · ${rel.published_at.slice(0, 10)} · ${Math.round(iso.size / 1048576)} MB`;
+      if (sum) { meta.append(' · '); const a = document.createElement('a'); a.href = sum.browser_download_url; a.textContent = 'sha256'; meta.append(a); }
+      return iso.browser_download_url;
+    })
+    .catch(() => null);
+
+  const set = (eye, title, msg, dots) => {
+    $('rd-eye').textContent = eye;
+    $('rd-title').innerHTML = dots ? `<span class="dots">${title}</span>` : title;
+    $('rd-msg').textContent = msg;
+  };
+  const close = () => {
+    document.body.classList.remove('redirecting', 'lost');
+    $('rd-btns').hidden = true;
+    window.Blobs && Blobs.drift();
+    $('dl').focus();
+  };
+  $('rd-back').addEventListener('click', close);
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('redirecting')) close(); });
+
+  $('dl').addEventListener('click', async (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    set('Download', 'Redirecting', 'Finding the latest ISO on GitHub.', true);
+    $('rd-btns').hidden = true;
+    document.body.classList.add('redirecting');
+    window.Blobs && Blobs.speed(3.5);
+    const [url] = await Promise.all([lookup, sleep(1400)]);
+    if (url) {
+      set('Download', 'Here it comes.', 'Your download should start now.');
+      window.Blobs && Blobs.speed(1);
+      location.href = url;
+      await sleep(2600);
+      close();
+    } else {
+      window.Blobs && Blobs.edges();
+      document.body.classList.add('lost');
+      set('Not found', 'No release here.', 'GitHub releases are unreachable right now, or nothing has been published yet.');
+      $('rd-btns').hidden = false;
+      $('rd-back').focus();
+    }
+  });
+})();
+</script>
+</body>
+</html>
