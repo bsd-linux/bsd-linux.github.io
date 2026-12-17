@@ -67,9 +67,10 @@ footer { font-family: var(--mono); font-size: 0.8rem; color: var(--dim); border-
     <ul>
       <li>Everything the live system and the installer run is statically linked. No shared libraries in the base.</li>
       <li>Limine boots BIOS and UEFI alike, from CD, USB or disk. GRUB and syslinux are gone.</li>
-      <li>The kernel is built with Clang and LLD instead of GCC.</li>
+      <li>The kernel is built with Clang and LLD instead of GCC, and the optional toolchain is Clang, LLD and bmake: no GCC or binutils.</li>
+      <li>The optional tools are non-GNU too: loksh, mg, uutils, bfs, ugrep, nawk and bsdtar replace bash, nano, coreutils, findutils, grep, gawk and tar.</li>
       <li>LibreSSL from OpenBSD replaces OpenSSL for package signature checks.</li>
-      <li><code>bsdinstall</code> writes one GPT layout for both firmwares: a FAT32 ESP mounted at <code>/boot</code> and an ext4 root.</li>
+      <li><code>bsdinstall</code> writes one GPT layout for both firmwares: a FAT32 ESP mounted at <code>/boot</code>, a 1 MiB BIOS boot partition for Limine, and an ext4 root.</li>
     </ul>
   </section>
 
