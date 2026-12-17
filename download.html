@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preload" href="assets/spleen-16x32.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/spleen-12x24.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/spleen-8x16.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <title>Download · BSDLinux</title>
 </head>
@@ -12,7 +13,6 @@
 <header class="header-container">
     <div class="subtitle-bar">a linux distribution built like a bsd: a statically linked musl base, bsd-style rc configuration, and no gnu userland.</div>
     <div class="logo-box">
-        <h1><a href="./">BSD<b>Linux</b></a></h1>
         <span>release 0.3.0 "static"</span>
     </div>
 </header>
@@ -24,16 +24,7 @@
             <a href="./">home</a>
             <a href="download.html" aria-current="page">download</a>
             <a href="news.html">news</a>
-        </div>
-        <div class="sidebar-section toc-side">
-            <div class="sidebar-title">contents</div>
-            <a href="#synopsis">2.1. Synopsis</a>
-            <a href="#hw">2.2. Hardware Requirements</a>
-            <a href="#get">2.3. Obtaining the Image</a>
-            <a href="#usb">2.4. Writing the Image to a USB Stick</a>
-            <a href="#boot">2.5. Booting the Live System</a>
-            <a href="#install">2.6. Running bsdinstall</a>
-            <a href="#after">2.7. After Installation</a>
+            <a href="handbook.html">handbook</a>
         </div>
         <div class="sidebar-section">
             <div class="sidebar-title">links</div>
@@ -43,78 +34,19 @@
     </nav>
 
     <main class="content">
-        <h2 class="post-header"><span class="prompt">handbook &gt;</span> 2. Installing BSDLinux</h2>
+        <h2 class="post-header"><span class="prompt">root@bsdlinux:~#</span> pkg fetch bsdlinux.iso</h2>
         <div class="retro-box post-body">
-            <h2 class="sect" id="synopsis"><span class="num">2.1.</span>Synopsis</h2>
-            <p>BSDLinux is distributed as a single ISO image for amd64. The same image is a live system, installation media, and an offline package repository. This chapter describes how to obtain the image, write it to a USB stick, and install BSDLinux to a hard disk with <code>bsdinstall</code>. After reading it, you will know:</p>
-            <ul>
-                <li>What hardware BSDLinux requires.</li>
-                <li>How to download the image and verify its checksum.</li>
-                <li>How to write the image to a USB stick.</li>
-                <li>What <code>bsdinstall</code> asks for and what it does to the disk.</li>
-            </ul>
-
-            <h2 class="sect" id="hw"><span class="num">2.2.</span>Hardware Requirements</h2>
-            <div class="table-wrap"><table>
-                <tr><th>Architecture</th><td>64-bit x86 (amd64)</td></tr>
-                <tr><th>Firmware</th><td>BIOS or UEFI. The same image and the same installed disk layout work with both.</td></tr>
-                <tr><th>Boot media</th><td>CD, DVD or USB stick (the image is about 240 MB)</td></tr>
-                <tr><th>Disk</th><td>One whole disk. <code>bsdinstall</code> erases the disk it installs to.</td></tr>
-            </table></div>
-            <p class="admon warn">The Limine boot loader is not signed for Secure Boot. On UEFI systems with Secure Boot enabled, disable it in the firmware settings before booting the image.</p>
-
-            <h2 class="sect" id="get"><span class="num">2.3.</span>Obtaining the Image</h2>
+            <p>BSDLinux is distributed as a single ISO image for amd64. The same image is a live system, installation media, and an offline package repository, and it boots with both BIOS and UEFI firmware.</p>
             <p>Each release is published on GitHub as <code>bsdlinux.iso</code>, together with a SHA-256 checksum file, <code>bsdlinux.iso.sha256</code>.</p>
             <div class="btn-row">
                 <a class="btn" id="dl" href="https://github.com/bsd-linux/BSDLinux/releases/latest">download iso</a>
                 <a class="btn quiet" href="https://github.com/bsd-linux/BSDLinux/releases">all releases</a>
             </div>
             <pre class="term" id="out" aria-live="polite"></pre>
-            <p style="margin-top:18px">After downloading both files, check that the image is intact. From the directory that contains them:</p>
+            <p style="margin-top:18px">To check that the download is intact, run this from the directory that contains both files:</p>
 <pre class="term">% sha256sum -c bsdlinux.iso.sha256
 bsdlinux.iso: OK</pre>
-            <p>If the output reads <code>FAILED</code>, the download is damaged. Download the image again before continuing.</p>
-
-            <h2 class="sect" id="usb"><span class="num">2.4.</span>Writing the Image to a USB Stick</h2>
-            <p>The image is a hybrid ISO and can be written directly to a USB stick. First, find the device name of the stick:</p>
-<pre class="term">% lsblk -d -o NAME,SIZE,MODEL</pre>
-            <p>Then write the image, replacing <code>/dev/sdX</code> with the device found above:</p>
-<pre class="term"># dd if=bsdlinux.iso of=/dev/sdX bs=4M conv=fsync</pre>
-            <p class="admon warn">This overwrites everything on the target device. Make sure the device name is the USB stick and not a hard disk. Use the whole device, such as <code>/dev/sdb</code>, not a partition such as <code>/dev/sdb1</code>.</p>
-            <p class="admon tip">On Windows, a raw image writer such as Rufus (in DD mode) can be used instead of <code>dd</code>.</p>
-
-            <h2 class="sect" id="boot"><span class="num">2.5.</span>Booting the Live System</h2>
-            <p>Boot the computer from the USB stick. The Limine menu offers two entries and selects the first one after five seconds:</p>
-            <div class="table-wrap"><table>
-                <tr><th>Entry</th><th>Effect</th></tr>
-                <tr><td>copy to RAM</td><td>The system is copied into memory, and the USB stick can be removed once the login prompt appears. This is the default.</td></tr>
-                <tr><td>run from media</td><td>The system runs directly from the USB stick. Use this on machines with little memory.</td></tr>
-            </table></div>
-            <p>At the login prompt, log in as <code>root</code>. The live system has no root password.</p>
-
-            <h2 class="sect" id="install"><span class="num">2.6.</span>Running bsdinstall</h2>
-            <p>Start the installer from the live system:</p>
-<pre class="term"># bsdinstall</pre>
-            <p><code>bsdinstall</code> works through the following steps:</p>
-            <ul>
-                <li><em>Disk selection.</em> A list of disks is shown with their sizes and models. Type the name of the target disk, such as <code>sda</code>. The installer refuses the disk the live system was booted from.</li>
-                <li><em>Packages.</em> The core packages are always installed. Optional packages can be selected by number or name, with <code>all</code>, or skipped by pressing Enter.</li>
-                <li><em>Confirmation.</em> The disk name must be typed a second time, and then the word <code>ERASE</code>.</li>
-                <li><em>Installation.</em> The disk is partitioned and formatted, the packages are installed from the offline repository on the image, and the boot loader is installed. No network connection is needed.</li>
-                <li><em>Root password.</em> A password for <code>root</code> is set on the new system.</li>
-            </ul>
-            <p>The installer always creates the same GPT layout, which boots with both BIOS and UEFI firmware:</p>
-            <div class="table-wrap"><table>
-                <tr><th>Partition</th><th>Size</th><th>Type</th><th>Mount point</th></tr>
-                <tr><td>1</td><td>256 MiB</td><td>EFI system partition, FAT32</td><td><code>/boot</code></td></tr>
-                <tr><td>2</td><td>1 MiB</td><td>BIOS boot partition</td><td>none</td></tr>
-                <tr><td>3</td><td>rest of disk</td><td>ext4</td><td><code>/</code></td></tr>
-            </table></div>
-            <p>The kernel is kept on the EFI system partition at <code>/boot</code>, so kernel updates installed with <code>pkg</code> take effect on the next boot without further steps.</p>
-            <p>When the installer prints <code>Done</code>, remove the USB stick and reboot.</p>
-
-            <h2 class="sect" id="after"><span class="num">2.7.</span>After Installation</h2>
-            <p>Log in as <code>root</code> with the password set during installation. Network configuration, the host name and the services started at boot are all set in <code>/etc/rc.conf</code>, as described in <a href="index.html#rc">section 1.4</a>. Additional software can be installed with <code>pkg</code>, as described in <a href="index.html#pkg">section 1.5</a>.</p>
+            <p class="admon">Writing the image to a USB stick, booting it, and running <code>bsdinstall</code> are covered in <a href="handbook.html#ch2">Chapter 2 of the Handbook</a>.</p>
         </div>
     </main>
 </div>

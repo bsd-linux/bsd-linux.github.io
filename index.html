@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="preload" href="assets/spleen-16x32.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/spleen-12x24.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/spleen-8x16.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/style.css">
 <title>BSDLinux</title>
 <meta name="description" content="BSDLinux: a Linux kernel with BSD manners. musl, static BusyBox, BSD rc, signed pkg, no GNU userland.">
@@ -13,7 +14,6 @@
 <header class="header-container">
     <div class="subtitle-bar">a linux distribution built like a bsd: a statically linked musl base, bsd-style rc configuration, and no gnu userland.</div>
     <div class="logo-box">
-        <h1><a href="./">BSD<b>Linux</b></a></h1>
         <span>release 0.3.0 "static"</span>
     </div>
 </header>
@@ -25,15 +25,7 @@
             <a href="./" aria-current="page">home</a>
             <a href="download.html">download</a>
             <a href="news.html">news</a>
-        </div>
-        <div class="sidebar-section toc-side">
-            <div class="sidebar-title">contents</div>
-            <a href="#synopsis">1.1. Synopsis</a>
-            <a href="#what">1.2. What is BSDLinux?</a>
-            <a href="#base">1.3. The Base System</a>
-            <a href="#rc">1.4. System Start-up and Configuration</a>
-            <a href="#pkg">1.5. Installing Software</a>
-            <a href="#next">1.6. Further Reading</a>
+            <a href="handbook.html">handbook</a>
         </div>
         <div class="sidebar-section">
             <div class="sidebar-title">links</div>
@@ -71,80 +63,27 @@
                     <div><span class="fetch-key">GNU:</span> none</div>
                     <div class="color-palette" aria-hidden="true">
                         <div class="palette-row">
-                            <span style="background:#111314"></span><span style="background:#c68a8e"></span><span style="background:#8fa58a"></span><span style="background:#c9b38a"></span><span style="background:#8c96b8"></span><span style="background:#a79cc8"></span><span style="background:#8ab3b0"></span><span style="background:#c5c1c7"></span>
+                            <span style="background:#000000"></span><span style="background:#8b0f14"></span><span style="background:#b3261e"></span><span style="background:#c2410c"></span><span style="background:#d97706"></span><span style="background:#ca8a04"></span><span style="background:#525252"></span><span style="background:#a3a3a3"></span>
                         </div>
                         <div class="palette-row">
-                            <span style="background:#35383a"></span><span style="background:#d2a6a8"></span><span style="background:#a9c0a4"></span><span style="background:#dccaa3"></span><span style="background:#a8b1d0"></span><span style="background:#bdb3dc"></span><span style="background:#a6cbc8"></span><span style="background:#e4e4e4"></span>
+                            <span style="background:#262626"></span><span style="background:#e5383b"></span><span style="background:#ff5a4e"></span><span style="background:#ff8c1a"></span><span style="background:#ffab40"></span><span style="background:#ffc61a"></span><span style="background:#d9d9d9"></span><span style="background:#ffffff"></span>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <h2 class="post-header"><span class="prompt">handbook &gt;</span> 1. Introduction</h2>
+        <h2 class="post-header"><span class="prompt">root@bsdlinux:~#</span> cat /etc/motd</h2>
         <div class="retro-box post-body">
-            <h2 class="sect" id="synopsis"><span class="num">1.1.</span>Synopsis</h2>
-            <p>Thank you for your interest in BSDLinux. This chapter describes what BSDLinux is, how its base system is put together, and how the system is configured and extended. After reading it, you will know:</p>
+            <p>BSDLinux is an operating system for 64-bit x86 (amd64) computers. It combines the <em>Linux kernel</em> with a small base system modelled on the BSD family of operating systems. Instead of the GNU C library and the GNU core utilities, it is built on the <em>musl</em> C library and a statically linked <em>BusyBox</em>.</p>
+            <p>The system is administered in the BSD way: start-up is handled by a single <code>/etc/rc</code> script, settings are kept in <code>/etc/rc.conf</code>, and the system is installed with <code>bsdinstall</code>.</p>
+            <div class="divider">------------------------------------------------------------</div>
             <ul>
-                <li>How BSDLinux relates to other Linux distributions and to the BSD operating systems.</li>
-                <li>What the base system contains, and why it is statically linked.</li>
-                <li>How the system starts and where its configuration is kept.</li>
-                <li>How additional software is installed with <code>pkg</code>.</li>
-            </ul>
-
-            <h2 class="sect" id="what"><span class="num">1.2.</span>What is BSDLinux?</h2>
-            <p>BSDLinux is an operating system for 64-bit x86 (amd64) computers. It combines the <em>Linux kernel</em> with a small base system modelled on the BSD family of operating systems. Where most Linux distributions ship the GNU C library and the GNU core utilities, BSDLinux is built on the <em>musl</em> C library and a statically linked <em>BusyBox</em>.</p>
-            <p>The system is administered in the BSD way. Start-up is handled by a single <code>/etc/rc</code> script, system settings are kept in <code>/etc/rc.conf</code>, and the system is installed with <code>bsdinstall</code>. Administrators who know FreeBSD or OpenBSD will find the layout familiar, while hardware support comes from the Linux kernel.</p>
-
-            <h2 class="sect" id="base"><span class="num">1.3.</span>The Base System</h2>
-            <p>The base system is the set of programs that is always present: it is on the installation media and is installed on every machine. Every program in the BSDLinux base system is <em>statically linked</em>. Each binary contains the library code it needs and loads no shared libraries at run time, so a damaged or missing library cannot stop the system from booting or from being repaired.</p>
-            <div class="table-wrap"><table>
-                <tr><th>Component</th><th>Purpose</th></tr>
-                <tr><td>Linux 6.18</td><td>Kernel, compiled with Clang and LLD</td></tr>
-                <tr><td>musl</td><td>C library</td></tr>
-                <tr><td>BusyBox</td><td>Shell (<code>ash</code>) and core utilities</td></tr>
-                <tr><td>LibreSSL</td><td>Cryptography, used to verify package signatures</td></tr>
-                <tr><td>util-linux, e2fsprogs, dosfstools</td><td>Partitioning, and creating and checking file systems</td></tr>
-                <tr><td>Limine</td><td>Boot loader for both BIOS and UEFI</td></tr>
-            </table></div>
-
-            <h2 class="sect" id="rc"><span class="num">1.4.</span>System Start-up and Configuration</h2>
-            <p>BSDLinux does not use systemd or another service manager. The kernel starts <code>/sbin/init</code>, a short shell script that mounts the kernel file systems and runs <code>/etc/rc</code>. That script reads <code>/etc/rc.conf</code> and starts each service listed in the <code>services</code> variable, in order. At shutdown, <code>/etc/rc.shutdown</code> stops them in reverse order.</p>
-            <p>A default <code>/etc/rc.conf</code> looks like this:</p>
-<pre class="term">hostname="bsdlinux"
-
-<span class="c"># Services started at boot, in this order.</span>
-<span class="c"># Each name is a script in /etc/rc.d/.</span>
-services="localmount sysctl hostname mdev media loopback syslogd dhcp"
-
-<span class="c"># Network interface for DHCP (empty = skip the dhcp service)</span>
-ifname="eth0"
-
-<span class="c"># Terminals with a login prompt</span>
-ttys="ttyS0 tty1"</pre>
-            <p>Each service is a script in <code>/etc/rc.d/</code> that accepts <code>start</code>, <code>stop</code>, <code>restart</code> and <code>status</code>. For example, to restart networking:</p>
-<pre class="term"># /etc/rc.d/dhcp restart</pre>
-            <p class="admon">To disable a service at boot, remove its name from <code>services</code>. To add one, place an executable script in <code>/etc/rc.d/</code> and add its name to the list.</p>
-
-            <h2 class="sect" id="pkg"><span class="num">1.5.</span>Installing Software</h2>
-            <p>Software outside the base system is managed with <code>pkg</code>. It uses the package repositories of Alpine Linux, which are also built against musl. Before installing anything, <code>pkg</code> checks the signature of the repository index and of every package against the public keys in <code>/etc/apk/keys</code>. A package that cannot be verified is refused.</p>
-<pre class="term"># pkg update
-# pkg search editor
-# pkg install mg
-# pkg remove mg
-# pkg list</pre>
-            <p>The installation image also carries an offline repository with the core packages, a set of optional packages, and the kernel. The optional set avoids GNU software as well. It includes <code>loksh</code>, <code>mg</code>, uutils coreutils, <code>bfs</code>, <code>ugrep</code>, <code>nawk</code>, <code>bsdtar</code>, and a Clang, LLD and <code>bmake</code> toolchain.</p>
-            <p class="admon">The Clang toolchain still installs two runtime libraries from the GCC project, <code>libgcc</code> and <code>libstdc++</code>, because Clang uses them when linking C++ programs.</p>
-
-            <h2 class="sect" id="next"><span class="num">1.6.</span>Further Reading</h2>
-            <ul>
-                <li><a href="download.html">Chapter 2, Installing BSDLinux</a>: obtaining the image, writing it to a USB stick, and running <code>bsdinstall</code>.</li>
-                <li><a href="news.html">Release Notes</a>: changes in each release.</li>
-                <li><a href="https://github.com/bsd-linux/BSDLinux">Source code</a>: build scripts, the base system, and the installer.</li>
+                <li><a href="handbook.html">The BSDLinux Handbook</a> describes the system and its installation in detail.</li>
+                <li><a href="download.html">Download</a> has the latest installation image.</li>
+                <li><a href="news.html">News</a> lists the changes in each release.</li>
             </ul>
         </div>
-
-        <h2 class="post-header"><span class="prompt">root@bsdlinux:~#</span> <span class="cursor"></span></h2>
     </main>
 </div>
 
