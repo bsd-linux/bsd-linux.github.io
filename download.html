@@ -2,62 +2,142 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap">
-<link rel="stylesheet" href="assets/site.css">
-<script>document.documentElement.classList.add("js")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preload" href="assets/spleen-16x32.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/style.css">
 <title>Download · BSDLinux</title>
 </head>
 <body>
-<div class="blobs" aria-hidden="true"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
-<nav>
-  <a class="brand" href="./">BSD<span>Linux</span></a>
-  <div class="tabs">
-    <a href="./">Home</a>
-    <a href="download.html" aria-current="page">Download</a>
-    <a href="news.html">News</a>
-  </div>
-</nav>
-<main>
-  <section class="dl">
-    <p class="eyebrow">Download</p>
-    <h1>Get <em>BSDLinux</em>.</h1>
-    <p class="lead">One ISO for BIOS and UEFI. It boots live, carries the whole package repo, and installs offline.</p>
-    <div class="btns">
-      <a class="btn filled big" id="dl" href="https://github.com/bsd-linux/BSDLinux/releases/latest"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg> Download ISO</a>
-      <a class="btn outlined big" id="src" href="https://github.com/bsd-linux/BSDLinux"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5m8-10 5 5-5 5"/></svg> Source</a>
-    </div>
-    <p class="meta" id="meta">&nbsp;</p>
-    <div class="card">
-      <pre><span class="c"># write it to a USB stick</span>
-dd if=bsdlinux.iso of=/dev/sdX bs=4M conv=fsync
 
-<span class="c"># boot it, log in as root, then</span>
-bsdinstall</pre>
+<header class="header-container">
+    <div class="subtitle-bar">a linux distribution built like a bsd: a statically linked musl base, bsd-style rc configuration, and no gnu userland.</div>
+    <div class="logo-box">
+        <h1><a href="./">BSD<b>Linux</b></a></h1>
+        <span>release 0.3.0 "static"</span>
     </div>
-  </section>
-</main>
-<footer>BSDLinux is BSD-2-Clause. The ISO ships GPL software; sources sit next to every release.</footer>
-<div class="redirect" id="rd" role="dialog" aria-modal="true" aria-labelledby="rd-title" aria-live="polite">
-  <p class="eyebrow" id="rd-eye">Download</p>
-  <h1 id="rd-title"><span class="dots">Redirecting</span></h1>
-  <p class="lead" id="rd-msg">Finding the latest ISO on GitHub.</p>
-  <div class="btns" id="rd-btns" hidden>
-    <button class="btn tonal" id="rd-back" type="button">Back</button>
-    <a class="btn outlined" href="https://github.com/bsd-linux/BSDLinux/releases">Releases page</a>
-  </div>
+</header>
+
+<div class="main-grid">
+    <nav class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-title">pages</div>
+            <a href="./">home</a>
+            <a href="download.html" aria-current="page">download</a>
+            <a href="news.html">news</a>
+        </div>
+        <div class="sidebar-section toc-side">
+            <div class="sidebar-title">contents</div>
+            <a href="#synopsis">2.1. Synopsis</a>
+            <a href="#hw">2.2. Hardware Requirements</a>
+            <a href="#get">2.3. Obtaining the Image</a>
+            <a href="#usb">2.4. Writing the Image to a USB Stick</a>
+            <a href="#boot">2.5. Booting the Live System</a>
+            <a href="#install">2.6. Running bsdinstall</a>
+            <a href="#after">2.7. After Installation</a>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-title">links</div>
+            <a href="https://github.com/bsd-linux/BSDLinux">source</a>
+            <a href="https://github.com/bsd-linux/BSDLinux/releases">releases</a>
+        </div>
+    </nav>
+
+    <main class="content">
+        <h2 class="post-header"><span class="prompt">handbook &gt;</span> 2. Installing BSDLinux</h2>
+        <div class="retro-box post-body">
+            <h2 class="sect" id="synopsis"><span class="num">2.1.</span>Synopsis</h2>
+            <p>BSDLinux is distributed as a single ISO image for amd64. The same image is a live system, installation media, and an offline package repository. This chapter describes how to obtain the image, write it to a USB stick, and install BSDLinux to a hard disk with <code>bsdinstall</code>. After reading it, you will know:</p>
+            <ul>
+                <li>What hardware BSDLinux requires.</li>
+                <li>How to download the image and verify its checksum.</li>
+                <li>How to write the image to a USB stick.</li>
+                <li>What <code>bsdinstall</code> asks for and what it does to the disk.</li>
+            </ul>
+
+            <h2 class="sect" id="hw"><span class="num">2.2.</span>Hardware Requirements</h2>
+            <div class="table-wrap"><table>
+                <tr><th>Architecture</th><td>64-bit x86 (amd64)</td></tr>
+                <tr><th>Firmware</th><td>BIOS or UEFI. The same image and the same installed disk layout work with both.</td></tr>
+                <tr><th>Boot media</th><td>CD, DVD or USB stick (the image is about 240 MB)</td></tr>
+                <tr><th>Disk</th><td>One whole disk. <code>bsdinstall</code> erases the disk it installs to.</td></tr>
+            </table></div>
+            <p class="admon warn">The Limine boot loader is not signed for Secure Boot. On UEFI systems with Secure Boot enabled, disable it in the firmware settings before booting the image.</p>
+
+            <h2 class="sect" id="get"><span class="num">2.3.</span>Obtaining the Image</h2>
+            <p>Each release is published on GitHub as <code>bsdlinux.iso</code>, together with a SHA-256 checksum file, <code>bsdlinux.iso.sha256</code>.</p>
+            <div class="btn-row">
+                <a class="btn" id="dl" href="https://github.com/bsd-linux/BSDLinux/releases/latest">download iso</a>
+                <a class="btn quiet" href="https://github.com/bsd-linux/BSDLinux/releases">all releases</a>
+            </div>
+            <pre class="term" id="out" aria-live="polite"></pre>
+            <p style="margin-top:18px">After downloading both files, check that the image is intact. From the directory that contains them:</p>
+<pre class="term">% sha256sum -c bsdlinux.iso.sha256
+bsdlinux.iso: OK</pre>
+            <p>If the output reads <code>FAILED</code>, the download is damaged. Download the image again before continuing.</p>
+
+            <h2 class="sect" id="usb"><span class="num">2.4.</span>Writing the Image to a USB Stick</h2>
+            <p>The image is a hybrid ISO and can be written directly to a USB stick. First, find the device name of the stick:</p>
+<pre class="term">% lsblk -d -o NAME,SIZE,MODEL</pre>
+            <p>Then write the image, replacing <code>/dev/sdX</code> with the device found above:</p>
+<pre class="term"># dd if=bsdlinux.iso of=/dev/sdX bs=4M conv=fsync</pre>
+            <p class="admon warn">This overwrites everything on the target device. Make sure the device name is the USB stick and not a hard disk. Use the whole device, such as <code>/dev/sdb</code>, not a partition such as <code>/dev/sdb1</code>.</p>
+            <p class="admon tip">On Windows, a raw image writer such as Rufus (in DD mode) can be used instead of <code>dd</code>.</p>
+
+            <h2 class="sect" id="boot"><span class="num">2.5.</span>Booting the Live System</h2>
+            <p>Boot the computer from the USB stick. The Limine menu offers two entries and selects the first one after five seconds:</p>
+            <div class="table-wrap"><table>
+                <tr><th>Entry</th><th>Effect</th></tr>
+                <tr><td>copy to RAM</td><td>The system is copied into memory, and the USB stick can be removed once the login prompt appears. This is the default.</td></tr>
+                <tr><td>run from media</td><td>The system runs directly from the USB stick. Use this on machines with little memory.</td></tr>
+            </table></div>
+            <p>At the login prompt, log in as <code>root</code>. The live system has no root password.</p>
+
+            <h2 class="sect" id="install"><span class="num">2.6.</span>Running bsdinstall</h2>
+            <p>Start the installer from the live system:</p>
+<pre class="term"># bsdinstall</pre>
+            <p><code>bsdinstall</code> works through the following steps:</p>
+            <ul>
+                <li><em>Disk selection.</em> A list of disks is shown with their sizes and models. Type the name of the target disk, such as <code>sda</code>. The installer refuses the disk the live system was booted from.</li>
+                <li><em>Packages.</em> The core packages are always installed. Optional packages can be selected by number or name, with <code>all</code>, or skipped by pressing Enter.</li>
+                <li><em>Confirmation.</em> The disk name must be typed a second time, and then the word <code>ERASE</code>.</li>
+                <li><em>Installation.</em> The disk is partitioned and formatted, the packages are installed from the offline repository on the image, and the boot loader is installed. No network connection is needed.</li>
+                <li><em>Root password.</em> A password for <code>root</code> is set on the new system.</li>
+            </ul>
+            <p>The installer always creates the same GPT layout, which boots with both BIOS and UEFI firmware:</p>
+            <div class="table-wrap"><table>
+                <tr><th>Partition</th><th>Size</th><th>Type</th><th>Mount point</th></tr>
+                <tr><td>1</td><td>256 MiB</td><td>EFI system partition, FAT32</td><td><code>/boot</code></td></tr>
+                <tr><td>2</td><td>1 MiB</td><td>BIOS boot partition</td><td>none</td></tr>
+                <tr><td>3</td><td>rest of disk</td><td>ext4</td><td><code>/</code></td></tr>
+            </table></div>
+            <p>The kernel is kept on the EFI system partition at <code>/boot</code>, so kernel updates installed with <code>pkg</code> take effect on the next boot without further steps.</p>
+            <p>When the installer prints <code>Done</code>, remove the USB stick and reboot.</p>
+
+            <h2 class="sect" id="after"><span class="num">2.7.</span>After Installation</h2>
+            <p>Log in as <code>root</code> with the password set during installation. Network configuration, the host name and the services started at boot are all set in <code>/etc/rc.conf</code>, as described in <a href="index.html#rc">section 1.4</a>. Additional software can be installed with <code>pkg</code>, as described in <a href="index.html#pkg">section 1.5</a>.</p>
+        </div>
+    </main>
 </div>
-<script src="assets/blobs.js"></script>
-<script src="assets/nav.js"></script>
+
+<footer class="main-grid">
+    <div></div>
+    <div class="footer">BSDLinux is BSD-2-Clause. The ISO ships GPL software; sources sit next to every release. Font: Spleen (BSD-2-Clause).</div>
+</footer>
+
 <script>
 (() => {
   const repo = 'bsd-linux/BSDLinux';
-  const $ = (id) => document.getElementById(id);
+  const out = document.getElementById('out');
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  // Look the release up once, quietly, as the page loads.
+  const line = (text, cls) => {
+    const s = document.createElement('span');
+    if (cls) s.className = cls;
+    s.textContent = text + '\n';
+    out.append(s);
+    return s;
+  };
+
+  // look the release up once, quietly, as the page loads
   const lookup = fetch(`https://api.github.com/repos/${repo}/releases/latest`,
       { headers: { Accept: 'application/vnd.github+json' } })
     .then((r) => (r.ok ? r.json() : null))
@@ -65,48 +145,40 @@ bsdinstall</pre>
       const iso = rel && rel.assets.find((a) => a.name.endsWith('.iso'));
       if (!iso) return null;
       const sum = rel.assets.find((a) => a.name.endsWith('.sha256'));
-      const meta = $('meta');
-      meta.textContent = `${rel.name || rel.tag_name} · ${rel.published_at.slice(0, 10)} · ${Math.round(iso.size / 1048576)} MB`;
-      if (sum) { meta.append(' · '); const a = document.createElement('a'); a.href = sum.browser_download_url; a.textContent = 'sha256'; meta.append(a); }
-      return iso.browser_download_url;
+      return { rel, iso, sum };
     })
     .catch(() => null);
 
-  const set = (eye, title, msg, dots) => {
-    $('rd-eye').textContent = eye;
-    $('rd-title').innerHTML = dots ? `<span class="dots">${title}</span>` : title;
-    $('rd-msg').textContent = msg;
-  };
-  const close = () => {
-    document.body.classList.remove('redirecting', 'lost');
-    $('rd-btns').hidden = true;
-    window.Blobs && Blobs.drift();
-    $('dl').focus();
-  };
-  $('rd-back').addEventListener('click', close);
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.body.classList.contains('redirecting')) close(); });
-
-  $('dl').addEventListener('click', async (e) => {
+  let busy = false;
+  document.getElementById('dl').addEventListener('click', async (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
-    set('Download', 'Redirecting', 'Finding the latest ISO on GitHub.', true);
-    $('rd-btns').hidden = true;
-    document.body.classList.add('redirecting');
-    window.Blobs && Blobs.speed(3.5);
-    const [url] = await Promise.all([lookup, sleep(1400)]);
-    if (url) {
-      set('Download', 'Here it comes.', 'Your download should start now.');
-      window.Blobs && Blobs.speed(1);
-      location.href = url;
-      await sleep(2600);
-      close();
+    if (busy) return;
+    busy = true;
+    out.textContent = '';
+    line(`$ pkg fetch ${repo}@latest`, 'c');
+    const wait = line('resolving github releases...');
+    const [hit] = await Promise.all([lookup, sleep(900)]);
+    if (hit) {
+      const { rel, iso, sum } = hit;
+      wait.textContent = `found ${rel.name || rel.tag_name} (${rel.published_at.slice(0, 10)})\n`;
+      line(`${iso.name}  ${Math.round(iso.size / 1048576)} MB`);
+      if (sum) {
+        const s = line('sha256: ');
+        const a = document.createElement('a');
+        a.href = sum.browser_download_url;
+        a.textContent = sum.name;
+        s.textContent = 'sha256: ';
+        s.append(a, '\n');
+      }
+      line('ok, starting download.', 'ok');
+      location.href = iso.browser_download_url;
     } else {
-      window.Blobs && Blobs.edges();
-      document.body.classList.add('lost');
-      set('Not found', 'No release here.', 'GitHub releases are unreachable right now, or nothing has been published yet.');
-      $('rd-btns').hidden = false;
-      $('rd-back').focus();
+      wait.textContent = 'resolving github releases... failed\n';
+      line('pkg: no release found. GitHub is unreachable, or nothing has been published yet.', 'err');
+      line('see https://github.com/bsd-linux/BSDLinux/releases', 'c');
     }
+    busy = false;
   });
 })();
 </script>
