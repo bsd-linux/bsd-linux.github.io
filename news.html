@@ -40,15 +40,61 @@
         </div>
 
         <article class="retro-box post-body">
-            <span class="post-date">upcoming</span>
-            <h3><span class="tag wip">[0.3.0]</span> Static</h3>
+            <span class="post-date"><time datetime="2026-12-18">2026-12-18</time></span>
+            <h3><span class="tag">[0.3.0]</span> Static</h3>
+            <p>BSDLinux 0.3.0 is the largest release so far. It had the longest development cycle of any release, with 14 commits against 6 for 0.2.0, and it replaced nearly every layer under the packages: the bootloader, the compiler that builds the kernel, the base tools, the partition layout, the installer's write path and the package checks. 0.1.0 booted. 0.2.0 ran on real hardware. 0.3.0 gives the system its present form: a static, GNU-free base on musl.</p>
+            <div class="divider">------------------------------------------------------------</div>
+            <p><strong>A static, GNU-free base</strong></p>
             <ul>
-                <li>Everything the live system and installer run is statically linked: BusyBox, LibreSSL, e2fsprogs, util-linux, dosfstools.</li>
-                <li>Limine boots BIOS and UEFI alike. GRUB and syslinux are gone.</li>
-                <li>The kernel is built with Clang and LLD. The optional toolchain is Clang, LLD and bmake, with no GCC or binutils.</li>
-                <li>Optional tools are non-GNU: loksh, mg, uutils, bfs, ugrep, nawk and bsdtar.</li>
-                <li>LibreSSL from OpenBSD replaces OpenSSL for package signature checks.</li>
+                <li>Every tool in the base is statically linked: BusyBox, LibreSSL (<code>openssl</code>), e2fsprogs (<code>mke2fs</code>, <code>e2fsck</code>), util-linux (<code>sfdisk</code>, <code>blkid</code>) and dosfstools (<code>mkfs.fat</code>, <code>fsck.fat</code>). <code>build.sh</code> refuses any tool that is dynamically linked.</li>
+                <li>The base tools are built from <code>static.nix</code>, which pins one nixpkgs revision, so they can be rebuilt exactly.</li>
+                <li>The optional packages no longer include GNU tools. They offer loksh, mg, uutils coreutils, bfs, ugrep, nawk, bsdtar and BSD make instead.</li>
             </ul>
+            <p><strong>Limine replaces GRUB and syslinux</strong></p>
+            <ul>
+                <li>One bootloader, Limine 12.11.3 (BSD-2-Clause), boots the ISO and installed systems on both BIOS and UEFI.</li>
+                <li>Installed systems use one GPT layout for both firmwares: a 256 MiB FAT32 ESP mounted at <code>/boot</code>, a 1 MiB BIOS boot partition and the ext4 root. The kernel lives on the ESP, so a kernel update needs no extra copy step.</li>
+            </ul>
+            <p><strong>The kernel is built with Clang and LLD</strong></p>
+            <ul>
+                <li>Linux 6.18.67 is built with Clang 21 and LLD (<code>LLVM=1</code>).</li>
+                <li>VESA framebuffer support fixes the black screen that some BIOS machines showed after Limine.</li>
+            </ul>
+            <p><strong>A smaller ISO and faster boots</strong></p>
+            <ul>
+                <li>The ISO went from 181 MB to 67 MB. Heavy packages (vim, Python, Perl, the LLVM toolchain) moved to <code>packages/online.txt</code>. <code>bsdinstall</code> prints the <code>pkg install</code> line for them and saves the list to <code>/root/extra-optpackages.txt</code>.</li>
+                <li>On real hardware, copying the system to RAM now takes about 3 seconds, down from 25. The boot stick can be pulled once the shell appears.</li>
+            </ul>
+            <p><strong>An installer that checks its work</strong></p>
+            <ul>
+                <li><code>bsdinstall</code> limits how much data waits in memory during the install, so on slow USB sticks the install no longer seems to hang at the end.</li>
+                <li>A live "N MiB left (do not unplug)" counter replaces the silent <code>sync</code>.</li>
+                <li>An optional read-back check drops the caches and runs <code>pkg verify</code> against the target disk. If any file differs, it warns in red.</li>
+                <li>The installer unmounts the disk and asks "Reboot now?".</li>
+                <li>Reinstalls work: old filesystem signatures in new partitions are wiped first.</li>
+            </ul>
+            <p><strong>pkg verify</strong></p>
+            <ul>
+                <li><code>pkg</code> stores a SHA-256 for every file it installs, taken from the signature-checked package. <code>pkg verify [NAME...]</code> checks them.</li>
+                <li><code>pkg</code> no longer overwrites files owned by <code>bsdlinux-base</code>. For example, Alpine's dynamic <code>mke2fs</code> cannot replace the static one.</li>
+            </ul>
+            <p><strong>Engineering</strong></p>
+            <ul>
+                <li>CI boots the ISO and runs end-to-end installs (BIOS and UEFI, fresh install and reinstall), including a deliberate tampering check for <code>pkg verify</code>.</li>
+                <li>Builds can run fully offline from a local package cache.</li>
+                <li>The project has a home at bsd-linux.github.io, with a handbook written in the style of the FreeBSD Handbook.</li>
+            </ul>
+            <p><strong>Tested</strong></p>
+            <ul>
+                <li>Real hardware (UEFI): boots from the ISO, copies to RAM in about 3 seconds, completes a full install to a USB 2.0 stick with an accurate flush counter, and the installed stick boots.</li>
+                <li>QEMU: BIOS and UEFI, fresh install and reinstall, and an install throttled to 4 MB/s. All pass on this build.</li>
+            </ul>
+            <p><strong>Notes</strong></p>
+            <ul>
+                <li>The live system logs in as <code>root</code> with an empty password, on the local console only. <code>bsdinstall</code> sets a root password on the installed system.</li>
+                <li>A kernel update still needs a new ISO, because there is no online <code>bsdlinux</code> repository yet. Online installs of the <code>online.txt</code> packages from Alpine have not been tested on an installed system.</li>
+            </ul>
+            <p>See the <a href="https://github.com/bsd-linux/BSDLinux/releases/tag/v0.3.0">0.3.0 release page</a> for the files, or <a href="download.html">Download</a>.</p>
         </article>
 
         <article class="retro-box post-body">
@@ -66,7 +112,7 @@
             <span class="post-date"><time datetime="2026-12-16">2026-12-16</time></span>
             <h3><span class="tag">[0.2.0]</span> Offline</h3>
             <ul>
-                <li>The ISO carries a signed offline repository: the core set, optional packages and the kernel as a package.</li>
+                <li>The ISO (181 MB) carries a signed offline repository: the core set, optional packages and the kernel as a package.</li>
                 <li>The boot menu defaults to copying the system to RAM, so the USB stick can be pulled.</li>
                 <li><code>bsdinstall</code> installs offline, lets you pick optional packages, and refuses to install onto the boot medium.</li>
                 <li>First release confirmed on real hardware.</li>

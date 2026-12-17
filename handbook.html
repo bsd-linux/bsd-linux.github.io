@@ -42,7 +42,8 @@
             <a href="#ch2-usb">2.4. Writing the Image to a USB Stick</a>
             <a href="#ch2-boot">2.5. Booting the Live System</a>
             <a href="#ch2-install">2.6. Running bsdinstall</a>
-            <a href="#ch2-after">2.7. After Installation</a>
+            <a href="#ch2-verify">2.7. Verifying the Installation</a>
+            <a href="#ch2-after">2.8. After Installation</a>
         </div>
         <div class="sidebar-section">
             <div class="sidebar-title">links</div>
@@ -103,9 +104,14 @@ ttys="ttyS0 tty1"</pre>
 # pkg search editor
 # pkg install mg
 # pkg remove mg
-# pkg list</pre>
-            <p>The installation image also carries an offline repository with the core packages, a set of optional packages, and the kernel. The optional set avoids GNU software as well. It includes <code>loksh</code>, <code>mg</code>, uutils coreutils, <code>bfs</code>, <code>ugrep</code>, <code>nawk</code>, <code>bsdtar</code>, and a Clang, LLD and <code>bmake</code> toolchain.</p>
-            <p class="admon">The Clang toolchain still installs two runtime libraries from the GCC project, <code>libgcc</code> and <code>libstdc++</code>, because Clang uses them when linking C++ programs.</p>
+# pkg list
+# pkg verify</pre>
+            <p>The installation image also carries an offline repository with the core packages, a set of optional packages, and the kernel. The optional set avoids GNU software as well. It includes <code>loksh</code>, <code>mg</code>, uutils coreutils, <code>bfs</code>, <code>ugrep</code>, <code>nawk</code>, <code>bsdtar</code> and <code>bmake</code>.</p>
+            <p>Larger packages are not on the image, to keep it small. These are <code>vim</code>, <code>python3</code>, <code>perl</code>, <code>clang23</code>, <code>lld23</code>, <code>compiler-rt</code> and <code>musl-dev</code>. They are installed with <code>pkg install</code> once the system is online. <code>bsdinstall</code> prints the command and saves the list in <code>/root/extra-optpackages.txt</code> on the installed system.</p>
+            <p><code>pkg</code> records a SHA-256 sum for every regular file it installs outside <code>/etc</code>, taken from the signature-checked package. <code>pkg verify</code> compares the installed files with those sums. Names may be given to check only those packages:</p>
+<pre class="term"># pkg verify
+# pkg verify mg</pre>
+            <p class="admon">Files owned by <code>bsdlinux-base</code> are never overwritten by <code>pkg</code>. For example, a dynamically linked <code>mke2fs</code> from an Alpine package cannot replace the static one in the base system.</p>
 
             <h2 class="sect" id="ch1-next"><span class="num">1.6.</span>Further Reading</h2>
             <ul>
@@ -132,16 +138,17 @@ ttys="ttyS0 tty1"</pre>
             <div class="table-wrap"><table>
                 <tr><th>Architecture</th><td>64-bit x86 (amd64)</td></tr>
                 <tr><th>Firmware</th><td>BIOS or UEFI. The same image and the same installed disk layout work with both.</td></tr>
-                <tr><th>Boot media</th><td>CD, DVD or USB stick (the image is about 240 MB)</td></tr>
+                <tr><th>Boot media</th><td>CD, DVD or USB stick (the image is about 67 MB)</td></tr>
                 <tr><th>Disk</th><td>One whole disk. <code>bsdinstall</code> erases the disk it installs to.</td></tr>
             </table></div>
             <p class="admon warn">The Limine boot loader is not signed for Secure Boot. On UEFI systems with Secure Boot enabled, disable it in the firmware settings before booting the image.</p>
 
             <h2 class="sect" id="ch2-get"><span class="num">2.3.</span>Obtaining the Image</h2>
-            <p>Each release is published on GitHub as <code>bsdlinux.iso</code>, together with a SHA-256 checksum file, <code>bsdlinux.iso.sha256</code>.</p>
+            <p>Each release is published on GitHub as <code>bsdlinux.iso</code>, together with a checksum file, <code>SHA256SUMS</code>, that lists the SHA-256 sum of every file in the release.</p>
             <p>Both files are linked from the <a href="download.html">Download</a> page. After downloading them, check that the image is intact. From the directory that contains them:</p>
-<pre class="term">% sha256sum -c bsdlinux.iso.sha256
+<pre class="term">% sha256sum -c SHA256SUMS --ignore-missing
 bsdlinux.iso: OK</pre>
+            <p><code>--ignore-missing</code> skips the other files listed in <code>SHA256SUMS</code> that were not downloaded.</p>
             <p>If the output reads <code>FAILED</code>, the download is damaged. Download the image again before continuing.</p>
 
             <h2 class="sect" id="ch2-usb"><span class="num">2.4.</span>Writing the Image to a USB Stick</h2>
@@ -156,10 +163,10 @@ bsdlinux.iso: OK</pre>
             <p>Boot the computer from the USB stick. The Limine menu offers two entries and selects the first one after five seconds:</p>
             <div class="table-wrap"><table>
                 <tr><th>Entry</th><th>Effect</th></tr>
-                <tr><td>copy to RAM</td><td>The system is copied into memory, and the USB stick can be removed once the login prompt appears. This is the default.</td></tr>
+                <tr><td>copy to RAM</td><td>The system is copied into memory, and the USB stick can be removed once the shell appears. Copying takes about 3 seconds on real hardware. This is the default.</td></tr>
                 <tr><td>run from media</td><td>The system runs directly from the USB stick. Use this on machines with little memory.</td></tr>
             </table></div>
-            <p>At the login prompt, log in as <code>root</code>. The live system has no root password.</p>
+            <p>At the login prompt, log in as <code>root</code>. The live system has an empty root password, which is accepted on the local console only.</p>
 
             <h2 class="sect" id="ch2-install"><span class="num">2.6.</span>Running bsdinstall</h2>
             <p>Start the installer from the live system:</p>
@@ -171,7 +178,11 @@ bsdlinux.iso: OK</pre>
                 <li><em>Confirmation.</em> The disk name must be typed a second time, and then the word <code>ERASE</code>.</li>
                 <li><em>Installation.</em> The disk is partitioned and formatted, the packages are installed from the offline repository on the image, and the boot loader is installed. No network connection is needed.</li>
                 <li><em>Root password.</em> A password for <code>root</code> is set on the new system.</li>
+                <li><em>Flushing.</em> Data still held in memory is written to the disk. The installer shows <code>writing to disk, N MiB left (do not unplug)</code> until the count reaches zero.</li>
+                <li><em>Read-back check.</em> The installer offers to verify the installed files, as described in <a href="#ch2-verify">section 2.7</a>.</li>
+                <li><em>Reboot.</em> The target is unmounted and the installer asks <code>Done. Reboot now (remove the install USB first)? [y/N]</code>. Remove the installation medium before answering <code>y</code>.</li>
             </ul>
+            <p>The installer limits how much written data may wait in memory while packages are installed, so that the final flush stays short even on a slow USB stick. Old file system signatures inside the new partitions are wiped first, so installing over an earlier installation works.</p>
             <p>The installer always creates the same GPT layout, which boots with both BIOS and UEFI firmware:</p>
             <div class="table-wrap"><table>
                 <tr><th>Partition</th><th>Size</th><th>Type</th><th>Mount point</th></tr>
@@ -180,9 +191,18 @@ bsdlinux.iso: OK</pre>
                 <tr><td>3</td><td>rest of disk</td><td>ext4</td><td><code>/</code></td></tr>
             </table></div>
             <p>The kernel is kept on the EFI system partition at <code>/boot</code>, so kernel updates installed with <code>pkg</code> take effect on the next boot without further steps.</p>
-            <p>When the installer prints <code>Done</code>, remove the USB stick and reboot.</p>
+            <p class="admon warn">Do not unplug the target disk while the flush counter is shown. Data that has not yet been written is lost.</p>
+            <p>Packages that are not on the image, such as <code>vim</code>, <code>python3</code> and the Clang toolchain, are listed before the final prompt, together with the <code>pkg install</code> command for them. The list is saved on the new system in <code>/root/extra-optpackages.txt</code>. Wi-Fi needs <code>wpa_supplicant</code> and <code>iw</code>, which are on the image.</p>
+            <p>When the installer asks to reboot, remove the install USB stick and answer <code>y</code>. Answering <code>n</code> leaves the disk unmounted, and the system can be restarted later with <code>reboot</code>.</p>
 
-            <h2 class="sect" id="ch2-after"><span class="num">2.7.</span>After Installation</h2>
+            <h2 class="sect" id="ch2-verify"><span class="num">2.7.</span>Verifying the Installation</h2>
+            <p>Some inexpensive USB sticks and disks accept writes and then lose them, or are smaller than they claim. After the flush, <code>bsdinstall</code> therefore asks:</p>
+<pre class="term">Check every installed file by reading it back from /dev/sdX? [Y/n]</pre>
+            <p>Unless the answer begins with <code>n</code>, the installer drops the kernel caches, so that files are read from the drive and not from memory, and runs <code>pkg verify</code> against the new system. Each file is compared with the SHA-256 sum recorded when it was installed. If every file matches, the installer reports that every file reads back as written.</p>
+            <p class="admon warn">If any file differs, the installer prints a warning in red, unmounts the disk and returns to the live shell without offering a reboot. The drive may be failing or may not be as large as it claims. Do not use the installation, and try another drive.</p>
+            <p>The same check can be run at any time on an installed system with <code>pkg verify</code>, as described in <a href="#ch1-pkg">section 1.5</a>.</p>
+
+            <h2 class="sect" id="ch2-after"><span class="num">2.8.</span>After Installation</h2>
             <p>Log in as <code>root</code> with the password set during installation. Network configuration, the host name and the services started at boot are all set in <code>/etc/rc.conf</code>, as described in <a href="#ch1-rc">section 1.4</a>. Additional software can be installed with <code>pkg</code>, as described in <a href="#ch1-pkg">section 1.5</a>.</p>
         </div>
     </main>

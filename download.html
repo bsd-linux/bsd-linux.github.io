@@ -37,14 +37,14 @@
         <h2 class="post-header"><span class="prompt">root@bsdlinux:~#</span> pkg fetch bsdlinux.iso</h2>
         <div class="retro-box post-body">
             <p>BSDLinux is distributed as a single ISO image for amd64. The same image is a live system, installation media, and an offline package repository, and it boots with both BIOS and UEFI firmware.</p>
-            <p>Each release is published on GitHub as <code>bsdlinux.iso</code>, together with a SHA-256 checksum file, <code>bsdlinux.iso.sha256</code>.</p>
+            <p>Each release is published on GitHub as <code>bsdlinux.iso</code> (about 67 MB), together with a checksum file, <code>SHA256SUMS</code>, that lists the SHA-256 sum of every file in the release.</p>
             <div class="btn-row">
                 <a class="btn" id="dl" href="https://github.com/bsd-linux/BSDLinux/releases/latest">download iso</a>
                 <a class="btn quiet" href="https://github.com/bsd-linux/BSDLinux/releases">all releases</a>
             </div>
             <pre class="term" id="out" aria-live="polite"></pre>
-            <p style="margin-top:18px">To check that the download is intact, run this from the directory that contains both files:</p>
-<pre class="term">% sha256sum -c bsdlinux.iso.sha256
+            <p style="margin-top:18px">To check that the download is intact, download <code>SHA256SUMS</code> as well and run this from the directory that contains both files. <code>--ignore-missing</code> skips the other files listed in <code>SHA256SUMS</code> that were not downloaded:</p>
+<pre class="term">% sha256sum -c SHA256SUMS --ignore-missing
 bsdlinux.iso: OK</pre>
             <p class="admon">Writing the image to a USB stick, booting it, and running <code>bsdinstall</code> are covered in <a href="handbook.html#ch2">Chapter 2 of the Handbook</a>.</p>
         </div>
@@ -69,6 +69,18 @@ bsdlinux.iso: OK</pre>
     return s;
   };
 
+  // read the bsdlinux.iso line from SHA256SUMS ("<hash>  bsdlinux.iso"); null if unavailable
+  const isoSum = (sum, isoName) => (sum
+    ? fetch(sum.browser_download_url)
+        .then((r) => (r.ok ? r.text() : null))
+        .then((t) => {
+          const m = t && t.split('\n').map((l) => l.trim().split(/\s+\*?/))
+            .find((p) => p.length === 2 && p[1] === isoName && /^[0-9a-f]{64}$/i.test(p[0]));
+          return m ? m[0] : null;
+        })
+        .catch(() => null)
+    : Promise.resolve(null));
+
   // look the release up once, quietly, as the page loads
   const lookup = fetch(`https://api.github.com/repos/${repo}/releases/latest`,
       { headers: { Accept: 'application/vnd.github+json' } })
@@ -76,8 +88,8 @@ bsdlinux.iso: OK</pre>
     .then((rel) => {
       const iso = rel && rel.assets.find((a) => a.name.endsWith('.iso'));
       if (!iso) return null;
-      const sum = rel.assets.find((a) => a.name.endsWith('.sha256'));
-      return { rel, iso, sum };
+      const sum = rel.assets.find((a) => a.name === 'SHA256SUMS');
+      return isoSum(sum, iso.name).then((hash) => ({ rel, iso, sum, hash }));
     })
     .catch(() => null);
 
@@ -92,16 +104,16 @@ bsdlinux.iso: OK</pre>
     const wait = line('resolving github releases...');
     const [hit] = await Promise.all([lookup, sleep(900)]);
     if (hit) {
-      const { rel, iso, sum } = hit;
+      const { rel, iso, sum, hash } = hit;
       wait.textContent = `found ${rel.name || rel.tag_name} (${rel.published_at.slice(0, 10)})\n`;
       line(`${iso.name}  ${Math.round(iso.size / 1048576)} MB`);
       if (sum) {
-        const s = line('sha256: ');
+        if (hash) line(`sha256: ${hash}`);
+        const s = line('');
         const a = document.createElement('a');
         a.href = sum.browser_download_url;
         a.textContent = sum.name;
-        s.textContent = 'sha256: ';
-        s.append(a, '\n');
+        s.append('checksums: ', a, '\n');
       }
       line('ok, starting download.', 'ok');
       location.href = iso.browser_download_url;

@@ -52,14 +52,15 @@
                     <div><span class="fetch-key">root</span>@<span class="fetch-key">bsdlinux</span></div>
                     <div>-------------</div>
                     <div><span class="fetch-key">OS:</span> BSDLinux 0.3.0 Static x86_64</div>
-                    <div><span class="fetch-key">Kernel:</span> Linux 6.18.67-bsdlinux</div>
+                    <div><span class="fetch-key">Kernel:</span> Linux 6.18.67-bsdlinux (Clang)</div>
                     <div><span class="fetch-key">Init:</span> BSD /etc/rc + rc.conf</div>
                     <div><span class="fetch-key">Shell:</span> ash (static BusyBox)</div>
                     <div><span class="fetch-key">Libc:</span> musl</div>
                     <div><span class="fetch-key">Packages:</span> pkg (signed)</div>
                     <div><span class="fetch-key">Crypto:</span> LibreSSL</div>
                     <div><span class="fetch-key">Bootloader:</span> Limine (BIOS + UEFI)</div>
-                    <div><span class="fetch-key">Toolchain:</span> Clang, LLD, bmake</div>
+                    <div><span class="fetch-key">Toolchain:</span> Clang/LLD (kernel)</div>
+                    <div><span class="fetch-key">Memory:</span> about 36 MB idle</div>
                     <div><span class="fetch-key">GNU:</span> none</div>
                     <div class="color-palette" aria-hidden="true">
                         <div class="palette-row">
@@ -75,6 +76,7 @@
 
         <h2 class="post-header"><span class="prompt">root@bsdlinux:~#</span> cat /etc/motd</h2>
         <div class="retro-box post-body">
+            <p><strong>BSDLinux 0.3.0 "Static" is out.</strong> It is the largest release so far: a static, GNU-free base, the Limine bootloader, a kernel built with Clang and LLD, and an installer that verifies what it wrote. The ISO shrank from 181 MB to 67 MB. See the <a href="news.html">release notes</a>.</p>
             <p>BSDLinux is an operating system for 64-bit x86 (amd64) computers. It combines the <em>Linux kernel</em> with a small base system modelled on the BSD family of operating systems. Instead of the GNU C library and the GNU core utilities, it is built on the <em>musl</em> C library and a statically linked <em>BusyBox</em>.</p>
             <p>The system is administered in the BSD way: start-up is handled by a single <code>/etc/rc</code> script, settings are kept in <code>/etc/rc.conf</code>, and the system is installed with <code>bsdinstall</code>.</p>
             <div class="divider">------------------------------------------------------------</div>
